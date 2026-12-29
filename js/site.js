@@ -40,22 +40,6 @@
   }
   buildHero();
 
-  /* B2B 배경: 패키지를 줄 맞춰 쌓음 */
-  (function () {
-    var art = $('.b2b-art');
-    function lay() {
-      art.innerHTML = '';
-      var s = isSmall(), W = art.clientWidth, H = art.clientHeight, w = s ? W * .27 : W * .125, names = ['box65', 'boxpb'];
-      for (var r = 0; r < (s ? 1 : 3); r++) for (var c = 0; c < 4; c++) {
-        var i = new Image(); i.src = 'images/cut/' + names[(r + c) % 2] + '.webp'; i.alt = '';
-        i.style.height = w * 1.62 + 'px'; i.style.width = 'auto'; i.style.maxWidth = 'none';
-        i.style.transform = 'translate(' + (s ? c * w * 1.12 - 10 : W * .53 + c * w * 1.12 + (r % 2 ? -w * .5 : 0)) + 'px,' + (s ? H - w * 1.62 - 20 + (c % 2) * 40 : r * w * 1.78 - w * .55) + 'px)';
-        art.appendChild(i);
-      }
-    }
-    lay(); var bw = innerWidth; addEventListener('resize', function () { if (innerWidth !== bw) { bw = innerWidth; lay(); } });
-  })();
-
   /* 카테고리에 마우스를 올리면 실제 제품 사진 */
   if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
     var peek = $('.peek'), pim = $('.peek img');
@@ -215,8 +199,12 @@
     addEventListener('resize', size);
   })();
 
-  /* B2B 상자가 아래에서 쌓임 */
-  gsap.from('.b2b-art', { yPercent: 40, ease: 'none', scrollTrigger: { trigger: '.b2b', start: 'top bottom', end: 'top 20%', scrub: .4 } });
+  /* B2B: 흩어졌던 제품이 제자리로 정렬 */
+  gsap.utils.toArray('.b2b-art img').forEach(function (el, i) {
+    var a = i * 2.4, r = innerWidth * (.22 + (i % 4) * .07);
+    gsap.fromTo(el, { xPercent: -50, yPercent: -50, x: Math.cos(a) * r, y: Math.sin(a) * r, rotation: (i % 2 ? 1 : -1) * (35 + i * 5) },
+      { x: 0, y: 0, rotation: 0, ease: 'power2.out', scrollTrigger: { trigger: '.b2b', start: 'top 80%', end: function () { return isSmall() ? 'bottom bottom' : 'top 15%'; }, scrub: .5 } });
+  });
 
   var w0 = innerWidth;
   addEventListener('resize', function () {
