@@ -234,3 +234,14 @@ body{font-size:16px}
 .b2b{flex-direction:column;align-items:stretch;gap:56px;min-height:0}.b2b-art{width:100%}.b2b-copy{max-width:none}
 .ft-in{grid-template-columns:1fr}
 }
+
+/* 스크롤 스냅: 화면을 꽉 채우는 섹션에만, 가까이 왔을 때만 살짝 붙음(proximity).
+   첫 화면 폭발·패키지 분해·긴 목록에는 걸지 않음. 끄려면 이 블록만 삭제 */
+@media (prefers-reduced-motion:no-preference) and (min-height:600px){
+html{scroll-snap-type:y proximity}
+.toks,.ab-hero,.br-hero,.ty{scroll-snap-align:start}
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:700px) and (min-width:821px){
+.bank,.deco,.b2b,.deck-sec,.line{scroll-snap-align:start}
+.cta{scroll-snap-align:center}
+}

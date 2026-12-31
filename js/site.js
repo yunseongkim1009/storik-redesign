@@ -173,11 +173,11 @@
     var pn = $('.pct-n'), cnt = { v: 100 };
     var tk = pieces.filter(function (p) { return p.name === 'box65'; })[0].img;
     gsap.timeline()
-      .to(tk, { keyframes: { rotation: [0, -3, 4, -5, 5, -6, 0], scale: [1, .98, .97, .95, .94, .92, 1] }, duration: .5, ease: 'none' })
-      .to(state, { burst: 1, duration: 1.15, ease: 'expo.out' }, .46)
-      .to(copy, { autoAlpha: 1, scale: 1, duration: .6, ease: 'back.out(1.6)' }, .52)
-      .to(cnt, { v: 3, duration: .9, ease: 'power2.out', onStart: function () { pn.textContent = 100; }, onUpdate: function () { pn.textContent = Math.round(cnt.v); } }, .55)
-      .to('.pct', { keyframes: { x: [0, -7, 7, -5, 5, 0] }, duration: .35, ease: 'none' }, 1.45);
+      .add(shake.build(tk, .85, 7), 0)
+      .to(state, { burst: 1, duration: 1.15, ease: 'expo.out' }, .85)
+      .to(copy, { autoAlpha: 1, scale: 1, duration: .6, ease: 'back.out(1.6)' }, .9)
+      .to(cnt, { v: 3, duration: .9, ease: 'power2.out', onStart: function () { pn.textContent = 100; }, onUpdate: function () { pn.textContent = Math.round(cnt.v); } }, .93)
+      .add(function () { shake.jelly($('.pct'), 11); }, 1.75);
   }
   // 이미지가 준비된 뒤 터뜨림 (최대 1.5초만 기다림)
   Promise.race([
@@ -193,6 +193,9 @@
   /* ---------- 2. 패키지 분해 ---------- */
   var ub = $('.unbox');
   ScrollTrigger.create({ trigger: ub, start: 'top top', end: 'max', onToggle: function (s) { ub.classList.toggle('on', s.isActive); } });
+  // 상자 떨림은 스크롤 속도와 상관없이 제 박자로 (안쪽 이미지만 흔듦)
+  var ubImg = $('.u-box img'), ubShake = null;
+  ScrollTrigger.create({ trigger: ub, start: 'top top', onEnter: function () { if (ubShake) ubShake.kill(); gsap.set(ubImg, { x: 0, rotation: 0, scale: 1 }); ubShake = shake.build(ubImg, .7, 5); } });
   var mm = gsap.matchMedia();
   function unbox(P) {
     var c = '.u-charger', b = '.u-box', k = '.u-cable';
@@ -203,7 +206,6 @@
     gsap.set('.tag, .u-cable figcaption', { autoAlpha: 0 });
     gsap.set('.wires path', { strokeDashoffset: 1 });
     gsap.timeline({ defaults: { ease: 'power3.inOut' }, scrollTrigger: { trigger: ub, start: 'top top', end: 'bottom bottom', scrub: .5, invalidateOnRefresh: true } })
-      .to(b, { keyframes: { rotation: [0, -3, 3, -4, 0] }, duration: .25, ease: 'none' })
       .to(b, Object.assign(at(P.box), { duration: 1 }), .25)
       .to(c, Object.assign(at(P.charger), { duration: 1 }), .25)
       .to(k, Object.assign(at(P.cable), { duration: 1 }), .33)
@@ -225,15 +227,7 @@
   $$('.hero-stage, .b2b').forEach(function (z) {
     z.addEventListener('click', function (e) {
       if (e.target.closest('a,button')) return;
-      var all = $$('.deco-tray img');
-      for (var i = 0; i < 7; i++) (function (i) {
-        var im = all[Math.floor(Math.random() * all.length)].cloneNode(), a = i / 7 * 6.28 + Math.random(), d = 110 + Math.random() * 130;
-        im.className = 'pop'; document.body.appendChild(im);
-        gsap.set(im, { x: e.clientX - 32, y: e.clientY - 32, scale: .2 });
-        gsap.to(im, { x: '+=' + Math.cos(a) * d, duration: .9, ease: 'power2.out' });
-        gsap.to(im, { y: '+=' + (Math.sin(a) * d - 60), scale: 1, rotation: Math.random() * 240 - 120, duration: .45, ease: 'power3.out' });
-        gsap.to(im, { y: '+=' + innerHeight, duration: .8, delay: .45, ease: 'power2.in', onComplete: function () { im.remove(); } });
-      })(i);
+      burst(e.clientX, e.clientY, $$('.deco-tray img'), 7);
     });
   });
 
