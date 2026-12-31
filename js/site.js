@@ -12,7 +12,7 @@
      깊이가 클수록 스크롤할 때 더 멀리, 더 크게 튀어나갑니다. */
   var HERO = {
     pc: [
-      ['kbd', 7, -42, 24, -7, 1.1], ['doxx', -43, -36, 21, 180, 1.5], ['anam45', -16, -36, 9.5, -8, .9],
+      ['kbd', 3, -42, 23, -7, 1.1], ['doxx', -43, -36, 21, 180, 1.5], ['anam45', -16, -36, 9.5, -8, .9],
       ['charger', 36, -20, 13.5, 12, 1.7], ['box65', -37, 17, 15.5, -9, 0], ['bankphoto', 36, 29, 25, 5, 1.8],
       ['cable', -20, 41, 5.6, 22, 1.2], ['anam65', 9, 40, 9.5, 10, 1],
       ['tok3', -27, -20, 6.4, -14, 2.2], ['tok9', 23, -34, 6.6, 10, 2], ['tok2', 29, 11, 5, 12, 2.4],
@@ -49,6 +49,86 @@
       a.addEventListener('pointerleave', function () { peek.classList.remove('on'); });
     });
   }
+
+  /* 테이프 문구: 실제 제품 정보만 */
+  $$('.tape span').forEach(function (s, i) {
+    var t = i ? '65W 고속 충전 · 10000mAh · USB-C 2포트 · 핑거톡 9종 · 1.2M CtoC 케이블 · ' : 'STORY + STRIKE · 강력한 한 방 · 스토릭 있잖아 · ';
+    s.textContent = new Array(i ? 6 : 9).join(t);
+  });
+
+  /* ---------- 폰꾸 ---------- */
+  (function () {
+    var phone = $('#phone'), lay = $('.stick'), msg = $('.deco-msg'), items = [], color = '#1D1D1F', MAX = 14, top = 1;
+    var src = {}; $$('.deco-tray button').forEach(function (b) { src[b.dataset.tok] = $('img', b); });
+    function sync() { phone.classList.toggle('has', items.length > 0); }
+    function put(o) { o.el.style.left = o.x + '%'; o.el.style.top = o.y + '%'; o.el.style.width = o.w + '%'; o.el.style.transform = 'translate(-50%,-50%) rotate(' + o.r + 'deg)'; }
+    function pop(el) { if (motion && el.animate) el.animate([{ scale: 1.5 }, { scale: .86, offset: .45 }, { scale: 1.08, offset: .7 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); }
+    function drop(o) { items.splice(items.indexOf(o), 1); o.el.remove(); sync(); }
+    function add(k, x, y, w, r) {
+      if (items.length >= MAX) { msg.textContent = '자리가 없어요. 하나 떼고 붙여 주세요.'; return; }
+      var o = { k: k, x: x, y: y, w: w, r: r, el: new Image() };
+      o.el.src = src[k].src; o.el.alt = ''; o.el.draggable = false; lay.appendChild(o.el); o.el.style.zIndex = ++top; items.push(o); put(o); sync(); msg.textContent = '';
+      var st = null;
+      o.el.addEventListener('pointerdown', function (e) { e.preventDefault(); st = { x: e.clientX, y: e.clientY, ox: o.x, oy: o.y, mv: false }; o.el.setPointerCapture(e.pointerId); o.el.style.zIndex = ++top; items.push(items.splice(items.indexOf(o), 1)[0]); });
+      o.el.addEventListener('pointermove', function (e) {
+        if (!st) return; var dx = e.clientX - st.x, dy = e.clientY - st.y; if (Math.hypot(dx, dy) > 5) st.mv = true;
+        if (!st.mv) return; var a = -5 * Math.PI / 180; // 폰이 5도 기울어 있음
+        o.x = st.ox + (dx * Math.cos(a) - dy * Math.sin(a)) / phone.offsetWidth * 100; o.y = st.oy + (dx * Math.sin(a) + dy * Math.cos(a)) / phone.offsetHeight * 100; put(o);
+      });
+      o.el.addEventListener('pointerup', function () {
+        if (!st) return; var mv = st.mv; st = null;
+        if (!mv) { o.r += 24; put(o); pop(o.el); return; }
+        if (o.x < -6 || o.x > 106 || o.y < -4 || o.y > 104) { drop(o); return; }
+        if (Math.hypot(o.x - 50, (o.y - 52) * 2) < 9) { o.x = 50; o.y = 52; put(o); msg.textContent = '찰칵. 딱 붙었다.'; } // 맥세이프 자리
+        pop(o.el);
+      });
+      o.el.addEventListener('pointercancel', function () { st = null; });
+      pop(o.el);
+    }
+    var spots = [[50, 52], [74, 28], [24, 76], [76, 78], [24, 38], [50, 90], [80, 54], [18, 58], [70, 12]];
+    function free() {
+      var s = spots.filter(function (p) { return !items.some(function (o) { return Math.hypot(o.x - p[0], (o.y - p[1]) * 2) < 20; }); })[0];
+      return s || [20 + Math.random() * 60, 32 + Math.random() * 58];
+    }
+    function clear() { items.slice().forEach(drop); }
+    $$('.deco-tray button').forEach(function (b) { b.addEventListener('click', function () { var p = free(), first = !items.length; add(b.dataset.tok, p[0], p[1], first ? 50 : 34, first ? 0 : Math.random() * 40 - 20); }); });
+    $$('.deco-colors button').forEach(function (b) { b.addEventListener('click', function () { color = b.dataset.c; phone.style.setProperty('--c', color); $$('.deco-colors button').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); }); });
+    $('#deco-clear').addEventListener('click', function () { clear(); msg.textContent = ''; });
+    $('#deco-rand').addEventListener('click', function () {
+      clear(); var ks = Object.keys(src).sort(function () { return Math.random() - .5; }), n = 3 + Math.floor(Math.random() * 4);
+      ks.slice(0, n).forEach(function (k, i) { add(k, spots[i][0] + (i ? Math.random() * 8 - 4 : 0), spots[i][1] + (i ? Math.random() * 6 - 3 : 0), i ? 30 + Math.random() * 10 : 50, i ? Math.random() * 50 - 25 : 0); });
+      var cs = $$('.deco-colors button'); cs[Math.floor(Math.random() * cs.length)].click();
+    });
+    /* 1080×1920 이미지로 저장 */
+    function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+    $('#deco-save').addEventListener('click', function () {
+      if (!items.length) { msg.textContent = '아직 아무것도 안 붙였어요. 하나만 골라 봐요.'; return; }
+      var cv = document.createElement('canvas'), c = cv.getContext('2d'), W = 1080, H = 1920; cv.width = W; cv.height = H;
+      c.fillStyle = '#CDBDE4'; c.fillRect(0, 0, W, H);
+      var ph = 1330, pw = ph * 9 / 18.6;
+      c.save(); c.translate(W / 2, 880); c.rotate(5 * Math.PI / 180); c.translate(-pw / 2, -ph / 2);
+      rr(c, 0, 0, pw, ph, pw * .135); c.fillStyle = color; c.fill(); c.lineWidth = 10; c.strokeStyle = 'rgba(128,128,128,.3)'; c.stroke();
+      var s = pw * .42, cx = pw * .06, cy = ph * .03; rr(c, cx, cy, s, s, s * .28); c.fillStyle = 'rgba(128,128,128,.28)'; c.fill();
+      [[.28, .28], [.28, .72], [.72, .5]].forEach(function (p) {
+        [['#4a4a4e', .19], ['#0b0b0d', .117], ['#34507a', .03]].forEach(function (q) { c.beginPath(); c.arc(cx + s * p[0], cy + s * p[1], s * q[1], 0, 7); c.fillStyle = q[0]; c.fill(); });
+      });
+      items.forEach(function (o) {
+        var im = o.el, w = pw * o.w / 100, h = w * im.naturalHeight / im.naturalWidth;
+        c.save(); c.translate(pw * o.x / 100, ph * o.y / 100); c.rotate(o.r * Math.PI / 180); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore();
+      });
+      c.restore();
+      c.fillStyle = '#151515'; c.textAlign = 'center'; c.font = '84px "Bagel Fat One", sans-serif'; c.fillText('내 폰꾸 어때?', W / 2, 1735);
+      c.font = '700 36px Pretendard, sans-serif'; c.fillText('STORIK 맥세이프 핑거톡', W / 2, 1805);
+      cv.toBlob(function (bl) {
+        var name = 'storik-phone.png', f = window.File ? new File([bl], name, { type: 'image/png' }) : null;
+        function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); msg.textContent = '저장했어요. 스토리에 올려 봐요.'; }
+        if (f && matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function (e) { if (e.name !== 'AbortError') dl(); });
+        else dl();
+      }, 'image/png');
+    });
+    // 처음부터 세 개 붙여 둠
+    add('3', 50, 52, 50, 0); add('9', 76, 25, 34, 14); add('6', 26, 80, 40, -12);
+  })();
 
   if (!motion) return;
   gsap.registerPlugin(ScrollTrigger);
@@ -90,11 +170,14 @@
   function intro() {
     bs = boxScale();
     if (scrollY > 80) { state.burst = 1; gsap.set(copy, { autoAlpha: 1, scale: 1 }); return; }
+    var pn = $('.pct-n'), cnt = { v: 100 };
     var tk = pieces.filter(function (p) { return p.name === 'box65'; })[0].img;
     gsap.timeline()
       .to(tk, { keyframes: { rotation: [0, -3, 4, -5, 5, -6, 0], scale: [1, .98, .97, .95, .94, .92, 1] }, duration: .5, ease: 'none' })
       .to(state, { burst: 1, duration: 1.15, ease: 'expo.out' }, .46)
-      .to(copy, { autoAlpha: 1, scale: 1, duration: .6, ease: 'back.out(1.6)' }, .52);
+      .to(copy, { autoAlpha: 1, scale: 1, duration: .6, ease: 'back.out(1.6)' }, .52)
+      .to(cnt, { v: 3, duration: .9, ease: 'power2.out', onStart: function () { pn.textContent = 100; }, onUpdate: function () { pn.textContent = Math.round(cnt.v); } }, .55)
+      .to('.pct', { keyframes: { x: [0, -7, 7, -5, 5, 0] }, duration: .35, ease: 'none' }, 1.45);
   }
   // 이미지가 준비된 뒤 터뜨림 (최대 1.5초만 기다림)
   Promise.race([
@@ -131,6 +214,28 @@
   }
   mm.add('(min-width:821px)', function () { unbox({ charger: [3, 7], box: [34, 0, 7], cable: [19, 9] }); });
   mm.add('(max-width:820px)', function () { unbox({ charger: [-14, -14], box: [34, -19, 7, .9], cable: [16, -9] }); });
+
+  /* 채팅: 말풍선이 하나씩 */
+  gsap.from('.chat li', { scale: 0, autoAlpha: 0, transformOrigin: function (i, el) { return el.classList.contains('me') ? '100% 100%' : '0% 100%'; }, duration: .4, stagger: .42, ease: 'back.out(1.7)', scrollTrigger: { trigger: '.chat', start: 'top 72%' } });
+
+  /* 테이프: 스크롤에 맞춰 반대로 흐름 */
+  $$('.tape span').forEach(function (s, i) { gsap.fromTo(s, { xPercent: i ? -32 : 0 }, { xPercent: i ? 0 : -32, ease: 'none', scrollTrigger: { trigger: '.tape', start: 'top bottom', end: 'bottom top', scrub: .3 } }); });
+
+  /* 빨간 화면 아무 데나 누르면 톡이 튀어나옴 */
+  $$('.hero-stage, .b2b').forEach(function (z) {
+    z.addEventListener('click', function (e) {
+      if (e.target.closest('a,button')) return;
+      var all = $$('.deco-tray img');
+      for (var i = 0; i < 7; i++) (function (i) {
+        var im = all[Math.floor(Math.random() * all.length)].cloneNode(), a = i / 7 * 6.28 + Math.random(), d = 110 + Math.random() * 130;
+        im.className = 'pop'; document.body.appendChild(im);
+        gsap.set(im, { x: e.clientX - 32, y: e.clientY - 32, scale: .2 });
+        gsap.to(im, { x: '+=' + Math.cos(a) * d, duration: .9, ease: 'power2.out' });
+        gsap.to(im, { y: '+=' + (Math.sin(a) * d - 60), scale: 1, rotation: Math.random() * 240 - 120, duration: .45, ease: 'power3.out' });
+        gsap.to(im, { y: '+=' + innerHeight, duration: .8, delay: .45, ease: 'power2.in', onComplete: function () { im.remove(); } });
+      })(i);
+    });
+  });
 
   /* 사진 두 장만 살짝 시차 */
   $$('.bank-photo img, .vow-photo img').forEach(function (im) {

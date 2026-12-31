@@ -1,5 +1,5 @@
 /* 하위 페이지 전용 (공통은 site.css) */
-h3{margin:0;font-weight:900;letter-spacing:-.04em;line-height:1.15}
+h3{margin:0;font-family:var(--fat);font-weight:400;letter-spacing:-.02em;line-height:1.18}
 .hd-nav [aria-current]{text-decoration:underline;text-decoration-thickness:3px}
 .plain .hd{background:var(--ink)}
 
@@ -25,7 +25,6 @@ h3{margin:0;font-weight:900;letter-spacing:-.04em;line-height:1.15}
 .cta{background:var(--sun);padding:clamp(72px,9vw,140px) var(--pad);display:grid;grid-template-columns:1.2fr 1fr;gap:28px clamp(24px,5vw,80px);align-items:end}
 .cta p{font-size:18px;margin-bottom:24px}.cta .btn{margin:0 8px 8px 0}
 .cta-red{background:var(--red);color:#fff}
-.btn-ghost{border-color:#fff;color:#fff}.btn-ghost:hover{background:#fff;color:var(--ink)}
 
 /* 브랜드 */
 .br-hero{background:var(--ink);color:#fff;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:48px;padding:clamp(110px,17vh,190px) var(--pad) clamp(40px,7vh,72px);overflow:hidden}
@@ -48,7 +47,7 @@ h3{margin:0;font-weight:900;letter-spacing:-.04em;line-height:1.15}
 .ct-side{position:relative;background:var(--sun);padding:140px var(--pad) 72px;overflow:hidden}
 .ct h1{font-size:clamp(52px,7.4vw,124px);margin-bottom:24px}
 .ct-side p{max-width:28em}
-.ct-tel{display:block;margin:40px 0 10px;font-weight:900;font-size:clamp(36px,4.1vw,68px);letter-spacing:-.05em;line-height:1;white-space:nowrap;text-decoration:none;font-variant-numeric:tabular-nums}.ct-tel:hover{color:var(--red)}
+.ct-tel{display:block;margin:40px 0 10px;font-family:var(--fat);font-size:clamp(36px,4.1vw,68px);letter-spacing:-.02em;line-height:1;white-space:nowrap;text-decoration:none;font-variant-numeric:tabular-nums}.ct-tel:hover{color:var(--red)}
 .ct-side dl{margin-top:44px;max-width:30em}.ct-side dl>div{padding:16px 0;border-top:1px solid var(--ink)}.ct-side dt{font-weight:700;font-size:19px}
 .ct-dog{position:absolute;width:clamp(96px,9.6vw,160px);right:calc(var(--pad)*.6);top:92px;transform:rotate(8deg)}
 .ct-main{padding:140px var(--pad) 96px}
@@ -66,7 +65,7 @@ h3{margin:0;font-weight:900;letter-spacing:-.04em;line-height:1.15}
 /* 개인정보 */
 .doc{max-width:800px;margin:0 auto;padding:clamp(130px,14vw,190px) 20px var(--gap)}
 .doc h1{font-size:clamp(36px,5vw,64px);margin-bottom:28px}
-.doc h2{font-size:22px;font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:48px 0 12px}
+.doc h2{font-family:Pretendard,sans-serif;font-size:22px;font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:48px 0 12px}
 .doc p+p,.doc table+p{margin-top:14px}
 .doc table{width:100%;border-collapse:collapse;border-top:2px solid var(--ink);font-size:16px}
 .doc th,.doc td{padding:12px 16px 12px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
@@ -88,3 +87,4 @@ h3{margin:0;font-weight:900;letter-spacing:-.04em;line-height:1.15}
 .ty h1{font-size:11.6vw}.ty p{font-size:16px}
 }
 @media (max-width:520px){.ct form{grid-template-columns:minmax(0,1fr)}.doc table,.doc tbody,.doc tr,.doc td{display:block}.doc .phead{display:none}.doc td[data-label]:before{content:attr(data-label);display:block;color:var(--mute);font-size:14px}.doc td{padding-right:0}.doc th{display:block;border:0;padding-bottom:0}}
+.on-sun .hd:not(.solid):not(.open) .bat b{color:var(--ink);text-shadow:none}
