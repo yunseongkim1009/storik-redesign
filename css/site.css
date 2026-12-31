@@ -243,5 +243,6 @@ html{scroll-snap-type:y proximity}
 }
 @media (prefers-reduced-motion:no-preference) and (min-height:700px) and (min-width:821px){
 .bank,.deco,.b2b,.deck-sec,.line{scroll-snap-align:start}
+#deco{scroll-margin-top:0}
 .cta{scroll-snap-align:center}
 }
